@@ -9,16 +9,14 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.*;
 
-/**
- * 论文28完全真实复现 - 最终正确版本
- */
+
 public class scheme28qunzu {
 
     static Pairing pairing;
     static Element g, v, alpha, P_pub;
     static SecureRandom random = new SecureRandom();
 
-    // ==================== 客户端类 ====================
+
     static class Client {
         String id;
         Element r_i;
@@ -56,7 +54,7 @@ public class scheme28qunzu {
         }
     }
 
-    // ==================== 数据块类 ====================
+
     static class DataBlock {
         int index;
         Element m;
@@ -70,7 +68,7 @@ public class scheme28qunzu {
         }
     }
 
-    // ==================== 哈希函数 ====================
+
     static Element h1(String s) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -101,7 +99,7 @@ public class scheme28qunzu {
         }
     }
 
-    // ==================== 系统初始化 ====================
+
     static void init() {
         PropertiesParameters params = new PropertiesParameters();
         params.put("type", "a");
@@ -120,7 +118,7 @@ public class scheme28qunzu {
         P_pub = g.powZn(alpha).getImmutable();
     }
 
-    // ==================== 计算聚合密钥 ====================
+
     static Element aggregatedPSK(List<Client> clients) {
         Element psk = pairing.getZr().newZeroElement();
         for (Client c : clients) {
@@ -301,16 +299,16 @@ public class scheme28qunzu {
         return System.nanoTime() - start;
     }
 
-    // ==================== 实验1 ====================
+    // ==================== 1 ====================
     static void experiment1() {
-        System.out.println("\n实验一：分块数与挑战数对性能的影响");
-        System.out.println("固定所有者数量 n = 10");
+        System.out.println("\nExperiment 1: The Impact of Number of Blocks and Challenges on Performance");
+        System.out.println("Set number of owners n = 10");
         System.out.println("========================================");
         System.out.printf("%-12s %-12s %-14s %-14s %-14s %-14s %-12s\n",
-                "分块数", "挑战数", "TagGen(s)", "ProofGen(s)", "Verify(s)", "Transfer(s)", "审计结果");
+                "Number of chunks", "Number of Challenges", "TagGen(s)", "ProofGen(s)", "Verify(s)", "Transfer(s)", "Audit results");
         System.out.println("--------------------------------------------------------------------------------");
 
-        // 关键修改：每个块数对应一个挑战数
+
         int[] blockCounts = {100, 200, 300, 400, 500, 600, 700, 800, 900, 1000};
         int[] challengeCounts = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
@@ -319,11 +317,11 @@ public class scheme28qunzu {
             int nc = challengeCounts[i];
 
             try {
-                // 创建数据块
+
                 List<DataBlock> blocks = new ArrayList<>();
                 for (int j = 0; j < nb; j++) blocks.add(new DataBlock(j));
 
-                // 创建10个所有者
+
                 List<Element> allR = new ArrayList<>();
                 List<String> allIds = new ArrayList<>();
                 for (int j = 0; j < 10; j++) {
@@ -341,7 +339,7 @@ public class scheme28qunzu {
                 // TagGen
                 long t1 = sigGen(blocks, owners, name);
 
-                // 生成挑战
+
                 Map<Integer, Element> chal = new HashMap<>();
                 Set<Integer> idx = new HashSet<>();
                 while (idx.size() < nc) idx.add(random.nextInt(nb));
@@ -369,7 +367,7 @@ public class scheme28qunzu {
                 long t4 = ownershipTransfer(blocks, owners, newOwners, name);
 
                 System.out.printf("%-12d %-12d %-14.6f %-14.6f %-14.6f %-14.6f %-12s\n",
-                        nb, nc, t1/1e9, t2/1e9, t3/1e9, t4/1e9, res[0] ? "通过" : "失败");
+                        nb, nc, t1/1e9, t2/1e9, t3/1e9, t4/1e9, res[0] ? "Success" : "Failure");
 
             } catch (Exception e) {
                 System.out.printf("%-12d %-12d ERROR: %s\n", nb, nc, e.getMessage());
@@ -380,10 +378,10 @@ public class scheme28qunzu {
 
     // ==================== 实验2 ====================
     static void experiment2() {
-        System.out.println("\n实验二：所有者数量对性能的影响");
-        System.out.println("固定数据块数 N = 200");
+        System.out.println("\nExperiment 2: How the Number of Owners Affects Performance");
+        System.out.println("Fixed number of data blocks N = 200");
         System.out.println("========================================");
-        System.out.printf("%-12s %-20s %-20s\n", "人数", "TagGen(s)", "Transfer(s)");
+        System.out.printf("%-12s %-20s %-20s\n", "Number of people", "TagGen(s)", "Transfer(s)");
         System.out.println("--------------------------------------------------");
 
         int[] ownerCounts = {5, 10, 15, 20, 25, 30, 35, 40, 45, 50};
@@ -393,7 +391,7 @@ public class scheme28qunzu {
                 List<DataBlock> blocks = new ArrayList<>();
                 for (int i = 0; i < 200; i++) blocks.add(new DataBlock(i));
 
-                // 旧所有者
+
                 List<Element> oldR = new ArrayList<>();
                 List<String> oldIds = new ArrayList<>();
                 for (int i = 0; i < no; i++) {
@@ -408,7 +406,7 @@ public class scheme28qunzu {
                 // TagGen
                 long t1 = sigGen(blocks, oldOwners, "file.pdf");
 
-                // 新所有者
+
                 List<Element> newR = new ArrayList<>();
                 List<String> newIds = new ArrayList<>();
                 for (int i = 0; i < no; i++) {
@@ -434,18 +432,18 @@ public class scheme28qunzu {
 
     public static void main(String[] args) {
         System.out.println("=========================================================================================================");
-        System.out.println("论文28: CDA-MOT 完全真实复现");
+        System.out.println(" Full Real Reproduction of CDA-MOT");
         System.out.println("=========================================================================================================");
 
-        System.out.println("\n初始化系统...");
+        System.out.println("\nInitialize the system...");
         init();
-        System.out.println("? 完成\n");
+        System.out.println("? Done\n");
 
         experiment1();
         experiment2();
 
         System.out.println("\n=========================================================================================================");
-        System.out.println("所有实验完成！");
+        System.out.println("All experiments completed！");
         System.out.println("=========================================================================================================");
     }
 }
